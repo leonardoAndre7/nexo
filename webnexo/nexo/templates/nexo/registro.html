@@ -1,0 +1,491 @@
+
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registro de Asesores</title>
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", sans-serif;
+        background: #f1f7ff;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+        padding: 40px 0;
+    }
+
+    /* Card principal */
+    .card {
+        width: 95%;
+        max-width: 900px;
+        background: #ffffff;
+        padding: 40px;
+        border-radius: 14px;
+        box-shadow: 0 4px 25px rgba(0, 63, 177, 0.15);
+        border-left: 6px solid #1e63ff;
+    }
+
+    h2 {
+        text-align: center;
+        margin-bottom: 30px;
+        font-size: 28px;
+        color: #1e63ff;
+        font-weight: 700;
+    }
+
+    /* Grid de 2 columnas */
+    .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 18px 25px;
+    }
+
+    /* Una sola columna para textarea */
+    .full {
+        grid-column: span 2;
+    }
+
+    label {
+        font-weight: 600;
+        margin-bottom: 5px;
+        display: block;
+        color: #0d2a6b;
+    }
+
+    input, textarea {
+        width: 100%;
+        padding: 12px;
+        border: 2px solid #d0d8ff;
+        border-radius: 10px;
+        outline: none;
+        font-size: 15px;
+        background: #f8faff;
+        transition: 0.2s;
+    }
+
+    input:focus, textarea:focus {
+        border-color: #1e63ff;
+        background: #ffffff;
+        box-shadow: 0 0 8px rgba(30, 99, 255, 0.25);
+    }
+
+    textarea {
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    /* Botón */
+    .btn {
+        margin-top: 25px;
+        width: 100%;
+        padding: 15px;
+        background: #1e63ff;
+        border: none;
+        border-radius: 12px;
+        color: #fff;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .btn:hover {
+        background: #0f49c7;
+    }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+        .grid-2 {
+            grid-template-columns: 1fr;
+        }
+        .full {
+            grid-column: span 1;
+        }
+    }
+
+    /* Mensajes de Django */
+.messages-container {
+    margin-bottom: 20px;
+}
+
+.message {
+    padding: 12px 20px;
+    border-radius: 10px;
+    margin-bottom: 10px;
+    font-weight: 600;
+    color: #fff;
+}
+
+/* Éxito */
+.message.success {
+    background-color: #28a745;
+}
+
+/* Error */
+.message.error {
+    background-color: #dc3545;
+}
+
+/* Advertencia */
+.message.warning {
+    background-color: #ffc107;
+    color: #212529;
+}
+
+/* Información */
+.message.info {
+    background-color: #17a2b8;
+}
+
+/* Botón de Login */
+.btn-login {
+    display: inline-block;
+    padding: 12px 25px;
+    background: #ffffff;
+    color: #1e63ff;
+    font-weight: 600;
+    border: 2px solid #1e63ff;
+    border-radius: 12px;
+    text-decoration: none;
+    transition: 0.3s;
+}
+
+.btn-login:hover {
+    background: #1e63ff;
+    color: #ffffff;
+    box-shadow: 0 4px 15px rgba(30, 99, 255, 0.4);
+}
+
+.hidden {
+    display: none;
+}
+
+/* Contenedor del campo y el botón + */
+.input-group {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 15px;
+}
+
+/* Campo estilizado */
+.input-field {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.select-styled {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #d0d8ff;
+    border-radius: 10px;
+    background: #f8faff;
+    font-size: 15px;
+    outline: none;
+    transition: 0.25s ease;
+}
+
+.select-styled:focus {
+    border-color: #1e63ff;
+    background: #ffffff;
+    box-shadow: 0 0 8px rgba(30, 99, 255, 0.25);
+}
+
+/* Botón + estilizado */
+.add-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    width: 40px;
+    height: 42px;
+    background: #1e63ff;
+    color: white;
+    border-radius: 10px;
+    font-size: 26px;
+    font-weight: bold;
+    text-decoration: none;
+    transition: 0.2s;
+}
+
+.add-button:hover {
+    background: #0f49c7;
+    box-shadow: 0 4px 10px rgba(30, 99, 255, 0.35);
+    transform: translateY(-1px);
+}
+
+/* Contenedor estilizado del campo Paquete */
+.paquete-group {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Select con diseño moderno */
+.select-paquete {
+    width: 100%;
+    padding: 14px;
+    border: 2px solid #d0d8ff;
+    border-radius: 12px;
+    background: #f8faff;
+    font-size: 16px;
+    color: #0d2a6b;
+    outline: none;
+    transition: 0.25s ease;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline points='20,50 70,100 120,50' stroke='%231e63ff' stroke-width='20' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 18px;
+}
+
+/* Hover */
+.select-paquete:hover {
+    border-color: #1e63ff;
+}
+
+/* Focus */
+.select-paquete:focus {
+    border-color: #1e63ff;
+    background: #ffffff;
+    box-shadow: 0 0 10px rgba(30, 99, 255, 0.25);
+}
+
+/* Contenedor estilizado del campo de cuenta */
+.cuenta-group {
+    display: flex;
+    flex-direction: column;
+}
+
+/* Select de diseño moderno */
+.select-cuenta {
+    width: 100%;
+    padding: 14px;
+    border: 2px solid #d0d8ff;
+    border-radius: 12px;
+    background: #f8faff;
+    font-size: 16px;
+    color: #0d2a6b;
+    outline: none;
+    transition: 0.25s ease;
+    appearance: none;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 140 140' xmlns='http://www.w3.org/2000/svg'%3E%3Cpolyline points='20,50 70,100 120,50' stroke='%231e63ff' stroke-width='20' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 18px;
+}
+
+/* Hover */
+.select-cuenta:hover {
+    border-color: #1e63ff;
+}
+
+/* Focus */
+.select-cuenta:focus {
+    border-color: #1e63ff;
+    background: #ffffff;
+    box-shadow: 0 0 10px rgba(30, 99, 255, 0.25);
+}
+
+
+</style>
+</head>
+<body>
+
+<div class="card">
+    <h2>Registro de Asesores</h2>
+
+    <!-- Mensajes de Django -->
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <form method="POST" enctype="multipart/form-data">
+    {% csrf_token %}
+
+    <div class="grid-2">
+
+        <div>
+            <label>Nombres y Apellidos</label>
+            <input type="text" name="nombres_apellidos">
+        </div>
+
+        <div>
+            <label>DNI o Carnet de Extranjeria</label>
+            <input type="text" name="dni" maxlength="20" pattern="[0-9]*" inputmode="numeric">
+        </div>
+
+        <div>
+            <label>Teléfono</label>
+            <input type="text" name="telefono" maxlength="15" pattern="[0-9]*" inputmode="numeric">
+        </div>
+
+        <div>
+            <label>Correo</label>
+            <input type="email" name="correo">
+        </div>
+
+        <div>
+            <label>Ocupación</label>
+            <input type="text" name="ocupacion">
+        </div>
+
+        <div>
+            <label>Voucher o Comprobante</label>
+            <input type="file" name="voucher" multiple>
+        </div>
+
+        <div class="full paquete-group">
+            <label>Paquete</label>
+            <select name="paquete" required class="select-paquete">
+                <option value="">Seleccione...</option>
+                <option value="390">390</option>
+                <option value="340">340</option>
+                <option value="0">0</option>
+            </select>
+        </div>
+
+        <div>
+            <label>Persona quien te invitó</label>
+            <input list="referidos_lista" name="referido_nombre" id="referido">
+        </div>
+
+
+        <div>
+            <label>SI DESEA FACTURA DEJAR RUC</label>
+            <input type="text" name="ruc">
+        </div>
+
+        <div>
+            <label>Fecha de nacimiento</label>
+            <input type="date" name="fecha_nacimiento">
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <div class="input-group">
+                <div class="input-field">
+                    <label>Equipo</label>
+                    <select name="lider" id="equipo" required class="select-styled">
+                        <option value="">Seleccione...</option>
+
+                        {% for eq in equipos %}
+                            <option value="{{ eq.cod_equipo }}">
+                                {{ eq.nombre }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            <div>
+                <label>Agregar Equipo</label>
+                <a href="{% url 'equipos' %}" class="add-button">+</a>
+             </div>   
+</div>
+
+
+        </div>
+
+
+        <div class="hidden">
+            <label>Serie / Num. de serie / Factura</label>
+            <textarea name="comentario"></textarea>
+        </div>
+
+        <div class="hidden">
+            <label>Fecha de Ingreso</label>
+            <input type="month" name="periodo">
+        </div>
+
+        <div class="hidden">
+            <label>Venta</label>
+            <input type="text" name="venta">
+        </div>
+
+        <div class="hidden">
+            <label>Libro</label>
+            <input type="text" name="libro">
+        </div>
+
+        <div class="hidden">
+            <label>Kit</label>
+            <input type="text" name="kit">
+        </div>
+
+        <!-- ==================================== -->
+        <!-- 🟦 DATOS BANCARIOS DEL ASESOR -->
+        <!-- ==================================== -->
+
+        <div class="full" style="margin-top: 15px;">
+            <h3 style="color:#1e63ff; font-size:20px; margin-bottom:10px;">💳 Datos Bancarios</h3>
+        </div>
+
+        <div>
+            <label>Banco</label>
+            <input type="text" name="banco">
+        </div>
+
+        <div>
+            <label>Número de Cuenta</label>
+            <input type="text" name="numero_cuenta">
+        </div>
+
+        <div>
+            <label>CCI / Cuenta Interbancaria</label>
+            <input type="text" name="cci">
+        </div>
+
+        <div class="cuenta-group">
+            <label>¿La cuenta está a nombre del asesor?</label>
+            <select name="cuenta_a_nombre_asesor" id="id_cuenta_titular" class="select-cuenta">
+                <option value="SI">Sí</option>
+                <option value="NO">No</option>
+            </select>
+        </div>
+
+        <div id="contenedor_titular" class="full" style="display:none;">
+            <label>Nombre del titular de la cuenta</label>
+            <input type="text" name="nombre_titular" id="id_nombre_titular">
+        </div>
+
+     </div>
+
+    <button class="btn" type="submit">Enviar Registro</button>
+</form>
+
+</div>
+
+<script>
+ // Relaciones enviadas desde Django
+
+function toggleTitular() {
+    const select = document.getElementById("id_cuenta_titular");
+    const contenedor = document.getElementById("contenedor_titular");
+
+    if (select.value === "NO") {
+        contenedor.style.display = "block";
+    } else {
+        contenedor.style.display = "none";
+        document.getElementById("id_nombre_titular").value = "";
+    }
+}
+
+document.addEventListener("DOMContentLoaded", function() {
+     toggleTitular(); // Verificar estado inicial
+     document.getElementById("id_cuenta_titular").addEventListener("change", toggleTitular);
+});
+    
+</script>
+
+
+</body>
+</html>
+ 

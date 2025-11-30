@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar Asesor</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f4f6f9;
+            padding: 20px;
+        }
+        .container {
+            max-width: 900px;
+            margin: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.1);
+        }
+        h2 {
+            background: #005bb5;
+            color: white;
+            padding: 8px 12px;
+            border-radius: 5px;
+            font-size: 18px;
+        }
+        .section {
+            border: 2px solid #d6d6d6;
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 18px;
+            background: #fafafa;
+        }
+        label {
+            font-weight: bold;
+            display: block;
+            margin-top: 10px;
+        }
+        input, select, textarea {
+            width: 100%;
+            padding: 8px;
+            margin-top: 4px;
+            border: 1px solid #bfbfbf;
+            border-radius: 6px;
+        }
+        button {
+            padding: 12px 22px;
+            background: #008a0e;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+        button:hover {
+            background: #006c0b;
+        }
+        .link-box {
+            background: #eef4ff;
+            padding: 6px;
+            margin-bottom: 6px;
+            border-radius: 5px;
+            border: 1px solid #bcd0ff;
+        }
+        .remove-check {
+            float:right;
+        }
+        a.back {
+            display: inline-block;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h1>Editar Asesor</h1>
+
+    <form method="POST" enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <!-- DATOS PERSONALES -->
+        <h2>Datos Personales</h2>
+        <div class="section">
+            <label>DNI:</label>
+            <input type="text" name="dni" value="{{ asesor.dni }}">
+
+            <label>Nombres y Apellidos:</label>
+            <input type="text" name="nombres_apellidos" value="{{ asesor.nombres_apellidos }}">
+
+            <label>Teléfono:</label>
+            <input type="text" name="telefono" value="{{ asesor.telefono }}">
+
+            <label>Correo:</label>
+            <input type="email" name="correo" value="{{ asesor.correo }}">
+
+            <label>Fecha de Nacimiento:</label>
+            <input type="date" name="fecha_nacimiento" value="{{ asesor.fecha_nacimiento|date:'Y-m-d' }}">
+        </div>
+
+        <!-- INFORMACIÓN DEL PROCESO -->
+        <h2>Información del Proceso</h2>
+        <div class="section">
+            <label>Ocupación:</label>
+            <input type="text" name="ocupacion" value="{{ asesor.ocupacion }}">
+
+            <label>Paquete:</label>
+            <input type="text" name="paquete" value="{{ asesor.paquete }}">
+
+            <label>Periodo:</label>
+            <input type="date" name="periodo" value="{{ asesor.periodo }}">
+
+            <label>Venta:</label>
+            <input type="text" name="venta" value="{{ asesor.venta }}">
+
+            <label>Libro:</label>
+            <input type="text" name="libro" value="{{ asesor.libro }}">
+
+            <label>Kit:</label>
+            <input type="text" name="kit" value="{{ asesor.kit }}">
+        </div>
+
+        <!-- REFERIDOS -->
+        <h2>Referidos</h2>
+        <div class="section">
+            <label>Referido por (nombre):</label>
+            <input type="text" name="referido_nombre" value="{{ asesor.referido_nombre }}">
+
+            <label>Líder:</label>
+            <input type="text" name="lider" value="{{ asesor.lider }}">
+        </div>
+
+        <!-- BANCARIO -->
+        <h2>Datos Bancarios</h2>
+        <div class="section">
+            <label>Banco:</label>
+            <input type="text" name="banco" value="{{ asesor.banco }}">
+
+            <label>Número de Cuenta:</label>
+            <input type="text" name="numero_cuenta" value="{{ asesor.numero_cuenta }}">
+
+            <label>CCI:</label>
+            <input type="text" name="cci" value="{{ asesor.cci }}">
+
+            <label>¿Cuenta a nombre del asesor?</label>
+            <select name="cuenta_a_nombre_asesor">
+                <option value="SI" {% if asesor.cuenta_titular %}selected{% endif %}>SI</option>
+                <option value="NO" {% if not asesor.cuenta_titular %}selected{% endif %}>NO</option>
+            </select>
+
+            <label>Nombre del titular:</label>
+            <input type="text" name="nombre_titular" value="{{ asesor.nombre_titular }}">
+        </div>
+
+        <!-- COMENTARIO -->
+        <h2>Comentario</h2>
+        <div class="section">
+            <textarea name="comentario" rows="3">{{ asesor.comentario }}</textarea>
+        </div>
+
+        <!-- VOUCHERS -->
+        <h2>Vouchers</h2>
+        <div class="section">
+            {% if existing_links %}
+                <p><strong>Vouchers registrados:</strong></p>
+                {% for link in existing_links %}
+                    <div class="link-box">
+                        <a href="{{ link }}" target="_blank">Ver voucher</a>
+                        <label class="remove-check">
+                            ❌ Eliminar <input type="checkbox" name="remove_link" value="{{ link }}">
+                        </label>
+                        <div style="clear:both;"></div>
+                    </div>
+                {% endfor %}
+            {% else %}
+                <p>No hay vouchers subidos.</p>
+            {% endif %}
+
+            <label>Agregar nuevos vouchers:</label>
+            <input type="file" name="voucher" multiple>
+        </div>
+
+        <button type="submit">💾 Guardar Cambios</button>
+        <br>
+        <a href="{% url 'lista_asesores' %}" class="back">⬅ Volver</a>
+    </form>
+
+</div>
+</body>
+</html>

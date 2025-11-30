@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Editar Venta</title>
+
+    <style>
+        body { font-family: Arial; background: #f4f6f9; padding: 20px; }
+        .container { background: white; padding: 20px; border-radius: 10px;
+            max-width: 900px; margin: auto; box-shadow: 0 2px 10px rgba(0,0,0,.1); }
+
+        h1 { text-align: center; color: #005bb5; margin-bottom: 20px; }
+        h2 { color: white; background: #005bb5; padding: 6px;
+            border-radius: 5px; font-size: 18px; margin-top: 25px; }
+
+        .section { border: 2px solid #d4d4d4; background: #fafafa;
+            padding: 15px; margin-top: 10px; border-radius: 10px; }
+
+        label { margin-top: 12px; display: block; font-weight: bold; }
+        input, textarea, select {
+            width: 100%; padding: 8px; margin-top: 4px;
+            border: 1px solid #bfbfbf; border-radius: 5px;
+        }
+
+        button { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; }
+
+        .btn-add { background: #0077cc; color: white; margin-top: 10px; }
+        .btn-remove { background: #d9534f; color: white; margin-top: 5px; }
+        .btn-save { background: #008a0e; color: white; font-size: 17px;
+            display: block; width: 100%; margin-top: 20px; }
+    </style>
+
+    <script>
+        // Agregar campos dinámicos de nombre_cliente
+        function agregarCliente() {
+            const cont = document.getElementById("clientes");
+            const div = document.createElement("div");
+
+            div.innerHTML = `
+                <input type="text" name="nombre_cliente" placeholder="Nombre adicional">
+                <button type="button" class="btn-remove" onclick="this.parentNode.remove()">Eliminar</button>
+            `;
+            cont.appendChild(div);
+        }
+
+        // Calculo automático de comisión
+        function calcularComision() {
+            let precio = parseFloat(document.getElementById("precio").value) || 0;
+            let porcentaje = parseFloat(document.getElementById("porcentaje").value) || 0;
+            let comision = precio * (porcentaje / 100);
+            document.getElementById("comision").value = comision.toFixed(2);
+        }
+    </script>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Editar Venta</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- CLIENTES -->
+        <h2>Datos del Cliente</h2>
+        <div class="section">
+
+            <div id="clientes">
+                <label>Nombre del Cliente:</label>
+                <input type="text" name="nombre_cliente" value="{{ venta.nombre_cliente }}" required>
+            </div>
+
+            <label>DNI:</label>
+            <input type="text" name="dni_cliente" value="{{ venta.dni_cliente }}">
+
+            <label>Teléfono:</label>
+            <input type="text" name="telefono_cliente" value="{{ venta.telefono_cliente }}">
+        </div>
+
+        <!-- VENTA -->
+        <h2>Datos de la Venta</h2>
+        <div class="section">
+
+            <label>Producto:</label>
+            <input type="text" name="producto" value="{{ venta.producto }}">
+
+            <label>Tipo de Pago:</label>
+            <input type="text" name="tipo_pago" value="{{ venta.tipo_pago }}">
+
+            <label>Lote:</label>
+            <input type="text" name="lote" value="{{ venta.lote }}">
+
+            <label>Metros cuadrados (m2):</label>
+            <input type="text" name="m2" value="{{ venta.m2 }}">
+
+            <label>Precio de Venta:</label>
+            <input type="number" step="0.01" id="precio" name="precio_venta" value="{{ venta.precio_venta }}" oninput="calcularComision()">
+
+            <label>Porcentaje (%):</label>
+            <input type="number"  id="porcentaje" name="porcentaje" value="{{ venta.porcentaje }}" oninput="calcularComision()">
+
+            <label>Observación:</label>
+            <textarea name="observacion" rows="3">{{ venta.observacion }}</textarea>
+
+            <label>Comisión Final:</label>
+            <input type="number" step="0.01" id="comision" name="comision_final" value="{{ venta.comision_final }}" readonly>
+
+            <label>Equipo:</label>
+            <input type="text" name="equipo" value="{{ venta.equipo }}">
+
+            <label>Número:</label>
+            <input type="text" name="numero" value="{{ venta.numero }}">
+
+            <label>Periodo:</label>
+            <input type="date" name="periodo" value="{{ venta.periodo|date:'Y-m-d' }}">
+
+            <label>Fecha de Venta:</label>
+            <input type="datetime-local"
+                value="{{ venta.fecha_registro|date:'Y-m-d\\TH:i' }}"
+                disabled>
+
+        </div>
+
+        <!-- BOTÓN GUARDAR -->
+        <button class="btn-save" type="submit">Actualizar Venta</button>
+
+    </form>
+
+</div>
+
+</body>
+</html>

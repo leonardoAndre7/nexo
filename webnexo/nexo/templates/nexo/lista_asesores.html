@@ -1,0 +1,285 @@
+{% load extra_filters %}
+{% load static %}
+{% block content %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestión de Asesores</title>
+
+<style>
+    body {
+        font-family: "Segoe UI", sans-serif;
+        background: #f1f7ff;
+        margin: 0;
+        padding: 30px 0;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+    }
+
+    .card-table {
+        width: 95%;
+        max-width: 1600px;
+        background: #ffffff;
+        padding: 35px;
+        border-radius: 14px;
+        box-shadow: 0 4px 25px rgba(0, 63, 177, 0.15);
+        border-left: 6px solid #1e63ff;
+    }
+
+    h2 {
+        text-align: center;
+        color: #1e63ff;
+        font-size: 28px;
+        font-weight: 700;
+        margin-bottom: 25px;
+        letter-spacing: 1px;
+    }
+
+    .btn-new {
+        display: inline-block;
+        background: #1e63ff;
+        color: #fff;
+        padding: 12px 20px;
+        font-weight: 600;
+        border-radius: 10px;
+        text-decoration: none;
+        margin-bottom: 18px;
+        transition: 0.3s;
+    }
+    .btn-new:hover {
+        background: #0f49c7;
+        box-shadow: 0 4px 15px rgba(30, 99, 255, 0.4);
+    }
+
+    /* TABLA */
+    .table-container {
+        overflow-x: auto;
+        border-radius: 10px;
+        border: 2px solid #d0d8ff;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 14px;
+        min-width: 1200px;
+    }
+
+    thead {
+        background: #1e63ff;
+        color: #fff;
+    }
+
+    th, td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #e3e8ff;
+        text-align: left;
+    }
+
+    tbody tr:hover {
+        background: #f4f8ff;
+    }
+
+
+    .badge {
+        display: inline-block;
+        padding: 4px 8px;
+        font-size: 12px;
+        font-weight: 600;
+        border-radius: 8px;
+        color: #fff;
+    }
+
+    .badge-success { background: #198754; }
+    .text-muted { color: #6c7480; font-style: italic; }
+
+
+    .btn-sm {
+        padding: 6px 10px;
+        font-size: 13px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-block;
+    }
+    .btn-edit { background:#ffc107; color:#000; }
+    .btn-delete { background:#dc3545; color:#fff; }
+    .btn-view { background:#0d6efd; color:#fff; }
+
+    .btn-edit:hover { background:#e0a800; }
+    .btn-delete:hover { background:#b02a37; }
+    .btn-view:hover { background:#0a58ca; }
+
+    .actions {
+        display: flex;
+        gap: 6px;
+    }
+
+    .text-cell {
+        color: #000 :important; 
+    }
+
+    .title-box {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 25px;
+    justify-content: center;
+}
+
+.title-logo {
+    width: 130px;
+    height: 130px;
+}
+</style>
+</head>
+<body>
+
+<div class="card-table">
+
+    <div class="title-box">
+        <img src="{% static 'nexo/images/nexo_logo_01.png' %}" class="title-logo">
+        <h1>Gestión de Asesores</h1>
+    </div>
+
+
+    <!-- FORMULARIO DE BÚSQUEDA -->
+    <form method="get" style="margin-bottom: 18px; text-align: right;">
+        <input type="text" name="buscar" placeholder="Buscar por nombre, DNI, correo, etc..." 
+               value="{{ request.GET.buscar }}" 
+               style="padding:8px 12px; border-radius:8px; border:1px solid #ccc; width:250px;">
+        <button type="submit" style="padding:8px 12px; border-radius:8px; background:#1e63ff; color:#fff; border:none; font-weight:600; cursor:pointer;">Buscar</button>
+    </form>
+
+    <div style="text-align: right;">
+        <a class="btn-new" href="{% url 'registro_asesor' %}">➕ Nuevo Asesor</a>
+    </div>
+
+    <div style="text-align: right; margin-bottom:20px; display:flex; gap:10px; justify-content:flex-end;">
+
+    <!-- CARGA MASIVA DE EXCEL -->
+    <form action="{% url 'cargar_excel_asesores' %}" 
+        method="POST" 
+        enctype="multipart/form-data">
+        {% csrf_token %}
+
+        <input type="file" name="archivo_excel" required>
+        <button type="submit">Cargar Excel</button>
+    </form>
+
+
+    <!-- DESCARGAR REPORTE EN EXCEL -->
+    <a href="{% url 'reporte_excel_asesores' %}" class="btn-new" style="background:#0d6efd;">
+        📊 Exportar Excel
+    </a>
+
+    <!-- DESCARGAR PDF -->
+    <a href="{% url 'reporte_pdf_asesores' %}" class="btn-new" style="background:#dc3545;">
+        📄 Descargar PDF
+    </a>
+
+</div>
+
+
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nombres</th>
+                    <th>DNI</th>
+                    <th>Teléfono</th>
+                    <th>Correo</th>
+                    <th>Ocupacion</th>
+                    <th>voucher</th>
+                    <th>Paquete</th>
+                    <th>Quien te invito?</th>
+                    <th>factura / Dejar RUC</th>
+                    <th>Fecha de nacimiento</th>
+                    <th>Lider</th>
+                    <th>Comentario</th>
+                    <th>Periodo</th>
+                    <th>Venta</th>
+                    <th>Libro</th>
+                    <th>Kit</th>
+                    <th>Banco</th>
+                    <th>Cuenta</th>
+                    <th>CCI</th>
+                    <th>Titular de la cuenta</th>
+                    <th>nombre del titular de la cuenta</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for asesor in asesores %}
+                <tr>
+                    <td>{{ asesor.cod_asesor }}</td>
+                    <td>{{ asesor.nombres_apellidos }}</td>
+                    <td>{{ asesor.dni }}</td>
+                    <td>{{ asesor.telefono }}</td>
+                    <td>{{ asesor.correo }}</td>
+                    <td>{{ asesor.ocupacion }}</td>
+
+                    <td>
+                        {% if asesor.voucher %}
+                            {% for imagen in asesor.voucher %}
+                                <a class="btn-sm btn-view" href="/media/{{ imagen }}" target="_blank">
+                                    Ver voucher {{ forloop.counter }}
+                                </a><br>
+                            {% endfor %}
+                        {% else %}
+                            <span class="text-muted">Sin voucher</span>
+                        {% endif %}
+                    </td>
+
+
+                    <td>{{ asesor.paquete }}</td>
+                    <td>{{ asesor.referido_nombre }}</td>
+                    <td>{{ asesor.ruc }}</td>
+                    <td>{{ asesor.fecha_nacimiento }}</td>
+                    <td>{{ asesor.lider }}</td>
+                    <td>{{ asesor.comentario }}</td>
+                    <td>{{ asesor.periodo }}</td>
+                    <td>{{ asesor.venta }}</td>
+                    <td>{{ asesor.libro }}</td>
+                    <td>{{ asesor.kit }}</td>
+                    <td>{{ asesor.banco }}</td>
+                    <td>{{ asesor.numero_cuenta }}</td>
+                    <td>{{ asesor.cci }}</td>
+
+                    <td class="text-cell">{{ asesor.cuenta_titular }}</td>
+
+
+                    <td>{{ asesor.nombre_titular }}</td>
+
+
+                    <td>
+                        <div class="actions">
+                            <a class="btn-sm btn-edit" href="{% url 'editar_asesor' asesor.cod_asesor %}">✏ Editar</a>
+                            <a class="btn-sm btn-delete"
+                               onclick="return confirm('¿Eliminar asesor?');"
+                               href="{% url 'eliminar_asesor' asesor.cod_asesor %}">🗑 Eliminar</a>
+                        </div>
+                    </td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="13" style="text-align:center;" class="text-muted">No hay asesores registrados.</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>
+
+{% endblock %}

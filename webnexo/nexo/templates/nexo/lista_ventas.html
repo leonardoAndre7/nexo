@@ -1,0 +1,129 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Lista de Ventas</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.1/dist/css/bootstrap.min.css">
+
+    <style>
+        body { background: #f5f6fa; }
+        .table thead { background: #0d6efd; color: white; }
+        .card { border-radius: 12px; box-shadow: 0px 2px 8px rgba(0,0,0,0.1); }
+        .btn-new { font-size: 0.9rem; padding: 6px 12px; border-radius: 8px; }
+        .actions { display: flex; gap: 5px; justify-content: center; }
+
+        .title-box {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            margin-bottom: 25px;
+            justify-content: center;
+        }
+
+        .title-logo {
+            width: 130px;
+            height: 130px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container mt-5">
+
+    <div class="title-box">
+        <img src="{% static 'nexo/images/nexo_logo_01.png' %}" class="title-logo">
+        <h1>Gestión de Ventas</h1>
+    </div>
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <a href="{% url 'registrar_venta' %}" class="btn btn-primary btn-new">
+            ➕ Registrar Venta
+        </a>
+    </div>
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-success">{{ message }}</div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="get" class="mb-3">
+        <input type="text" name="buscar" class="form-control"
+               placeholder="Buscar por cliente, DNI, producto, lote, etc..."
+               value="{{ request.GET.buscar|default:'' }}">
+    </form>
+
+    <div class="card p-3">
+        <div class="table-responsive">
+            <table class="table table-bordered table-hover text-center align-middle">
+                <thead>
+                    <tr>
+                        <th>Código</th>
+                        <th>Cliente</th>
+                        <th>DNI</th>
+                        <th>Teléfono</th>
+                        <th>Producto</th>
+                        <th>Pago</th>
+                        <th>Lote</th>
+                        <th>M2</th>
+                        <th>Precio</th>
+                        <th>%</th>
+                        <th>Comisión</th>
+                        <th>Equipo</th>
+                        <th>Número</th>
+                        <th>Periodo</th>
+                        <th>Observación</th>
+                        <th>Fecha</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                {% for venta in ventas %}
+                    <tr>
+                        <td>{{ venta.cod_venta }}</td>
+                        <td>{{ venta.nombre_cliente }}</td>
+                        <td>{{ venta.dni_cliente }}</td>
+                        <td>{{ venta.telefono_cliente }}</td>
+                        <td>{{ venta.producto }}</td>
+                        <td>{{ venta.tipo_pago }}</td>
+                        <td>{{ venta.lote }}</td>
+                        <td>{{ venta.m2 }}</td>
+                        <td>S/ {{ venta.precio_venta }}</td>
+                        <td>{{ venta.porcentaje|floatformat }}%</td>
+                        <td>S/ {{ venta.comision_final }}</td>
+                        <td>{{ venta.equipo }}</td>
+                        <td>{{ venta.numero }}</td>
+                        <td>{{ venta.periodo }}</td>
+                        <td>{{ venta.observacion }}</td>
+                        <td>{{ venta.fecha_registro|date:"Y-m-d H:i" }}</td>
+
+                        <!-- BOTONES -->
+                        <td class="actions">
+                            <a href="{% url 'editar_venta' venta.cod_venta %}" class="btn btn-warning btn-sm">✏️ Editar</a>
+
+                            <form method="post" action="{% url 'eliminar_venta' venta.cod_venta %}" style="display:inline;">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-sm btn-danger" onclick="return confirm('¿Seguro que deseas eliminar esta venta?');">
+                                    Eliminar
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="17" class="text-muted">No hay ventas registradas</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>
+</body>
+</html>

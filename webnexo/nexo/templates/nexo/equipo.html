@@ -1,0 +1,223 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gestión de Equipos - Nexo</title>
+
+<style>
+    body {
+        font-family: "Segoe UI", sans-serif;
+        background: #f1f7ff;
+        margin: 0;
+        padding: 30px 0;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+    }
+
+    .main-card {
+        width: 95%;
+        max-width: 1500px;
+        background: #ffffff;
+        padding: 35px;
+        border-radius: 14px;
+        box-shadow: 0 4px 25px rgba(0, 63, 177, 0.15);
+        border-left: 6px solid #1e63ff;
+    }
+
+    .title-box {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        margin-bottom: 25px;
+        justify-content: center;
+    }
+
+    .title-logo {
+        width: 120px;
+        height: 120px;
+    }
+
+    h1 {
+        color: #1e63ff;
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: 1px;
+    }
+
+    /* FORM CARD */
+    .form-card {
+        background: #f6f9ff;
+        padding: 25px;
+        border-radius: 14px;
+        border: 2px solid #d0d8ff;
+        margin-bottom: 25px;
+    }
+
+    .form-card h3 {
+        margin-top: 0;
+        color: #1e63ff;
+        font-weight: 700;
+    }
+
+    label {
+        font-weight: 600;
+        color: #333;
+    }
+
+    input[type="text"] {
+        width: 100%;
+        padding: 10px 12px;
+        border-radius: 8px;
+        border: 1px solid #b7c4ff;
+        margin-bottom: 12px;
+        font-size: 14px;
+    }
+
+    button, .btn {
+        padding: 10px 16px;
+        border-radius: 10px;
+        border: none;
+        text-decoration: none;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .btn-primary {
+        background: #1e63ff;
+        color: #fff;
+    }
+    .btn-primary:hover {
+        background: #0f49c7;
+    }
+
+    .btn-cancel {
+        background: #6c757d;
+        color: #fff;
+        margin-top: 8px;
+        display: inline-block;
+    }
+
+    /* TABLA */
+    .table-container {
+        overflow-x: auto;
+        border-radius: 10px;
+        border: 2px solid #d0d8ff;
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 15px;
+        min-width: 900px;
+    }
+
+    thead {
+        background: #1e63ff;
+        color: #fff;
+    }
+
+    th, td {
+        padding: 10px 12px;
+        border-bottom: 1px solid #e3e8ff;
+        text-align: left;
+    }
+
+    tbody tr:hover {
+        background: #f4f8ff;
+    }
+
+    .actions {
+        display: flex;
+        gap: 6px;
+    }
+
+    .btn-edit { background:#ffc107; color:#000; }
+    .btn-delete { background:#dc3545; color:#fff; }
+    .btn-edit:hover { background:#e0a800; }
+    .btn-delete:hover { background:#b02a37; }
+
+</style>
+</head>
+<body>
+
+<div class="main-card">
+
+    <!-- TÍTULO -->
+    <div class="title-box">
+        <img src="{% static 'nexo/images/nexo_logo_01.png' %}" class="title-logo">
+        <h1>Gestión de Equipos</h1>
+    </div>
+
+    <!-- FORMULARIO CREAR / EDITAR -->
+    <div class="form-card">
+        <h3>
+            {% if equipo %}✏️ Editar Equipo{% else %}➕ Crear Nuevo Equipo{% endif %}
+        </h3>
+
+        <form method="POST">
+            {% csrf_token %}
+
+            <label>Nombre del equipo:</label>
+            <input type="text" name="nombre" value="{{ equipo.nombre|default:'' }}" required>
+
+            <label>Líder del equipo:</label>
+            <input type="text" name="lider" value="{{ equipo.lider|default:'' }}" >
+
+            <button class="btn-primary">
+                {% if equipo %}Actualizar Equipo{% else %}Crear Equipo{% endif %}
+            </button>
+
+            {% if equipo %}
+            <a href="{% url 'equipos' %}" class="btn btn-cancel">Cancelar</a>
+            {% endif %}
+        </form>
+    </div>
+
+    <!-- LISTA DE EQUIPOS -->
+    <div class="table-container">
+        <table>
+            <thead>
+                <tr>
+                    <th>Código</th>
+                    <th>Nombre del Equipo</th>
+                    <th>Líder</th>
+                    <th style="width: 170px;">Opciones</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for e in equipos %}
+                <tr>
+                    <td>{{ e.cod_equipo }}</td>
+                    <td>{{ e.nombre }}</td>
+                    <td>{{ e.lider }}</td>
+                    <td>
+                        <div class="actions">
+                            <a href="{% url 'editar_equipo' e.cod_equipo %}" class="btn btn-edit">Editar</a>
+
+                            <a onclick="return confirm('¿Eliminar este equipo?');"
+                               href="{% url 'eliminar_equipo' e.cod_equipo %}"
+                               class="btn btn-delete">Eliminar</a>
+                        </div>
+                    </td>
+                </tr>
+
+                {% empty %}
+                <tr>
+                    <td colspan="3" style="text-align:center; font-style:italic; color:#6c7480;">
+                        No hay equipos registrados.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,193 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nexo Inmobiliaria — Inicio</title>
+
+    <!-- Bootstrap 5 CDN -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <style>
+        :root{--accent:#0d6efd;--muted:#6c757d}
+        body{font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial;}
+        .hero{background: linear-gradient(180deg, rgba(13,110,253,.08), rgba(255,255,255,0));padding:4rem 0}
+        .card-img-top{height:180px;object-fit:cover}
+        .badge-accent{background:var(--accent);color:#fff}
+        .search-box{background:#fff;border-radius:12px;box-shadow:0 6px 18px rgba(16,24,40,.08);padding:1rem}
+        footer{background:#0f1724;color:#cbd5e1;padding:2rem 0}
+        .property-meta{font-size:.9rem;color:var(--muted)}
+    </style>
+</head>
+<body>
+
+<nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm">
+  <div class="container">
+    <a class="navbar-brand d-flex align-items-center" href="#">
+      <img src="{% static 'nexo/images/nexo_logo_01.png' %}" alt="Nexo" width="40" height="40" class="me-2">
+      <div>
+        <strong>Nexo</strong>
+        <div style="font-size:.75rem;color:var(--muted);margin-top:-2px">Inmobiliaria</div>
+      </div>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navMenu">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="#">Propiedades</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Servicios</a></li>
+        <li class="nav-item"><a class="nav-link" href="#contact">Contacto</a></li>
+        <li class="nav-item"><a class="btn btn-outline-primary ms-2" href="{% url 'registro_asesor' %}">Registrarse como Asesor</a></li>
+        <li class="nav-item"><a class="btn btn-outline-primary ms-2" href="{% url 'login' %}">Iniciar sesión</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+
+<header class="hero">
+  <div class="container">
+    <div class="row align-items-center">
+      <div class="col-lg-7">
+        <h1 class="display-5">Encuentra tu próximo hogar con <span class="text-primary">Nexo</span></h1>
+        <p class="lead text-muted">Propiedades seleccionadas — Venta y alquiler. Busca por zona, tipo o rango de precio.</p>
+
+        <div class="mt-4 search-box">
+          <form method="get" action="#" class="row g-2 align-items-center">
+            <div class="col-md-5">
+              <input name="q" type="search" class="form-control form-control-lg" placeholder="Ciudad, barrio o dirección" value="{{ request.GET.q }}">
+            </div>
+            <div class="col-md-3">
+              <select name="tipo" class="form-select form-select-lg">
+                <option value="">Tipo (Todos)</option>
+                <option value="venta">Venta</option>
+                <option value="alquiler">Alquiler</option>
+              </select>
+            </div>
+            <div class="col-md-2">
+              <input name="min_price" type="number" class="form-control" placeholder="Mín S/">
+            </div>
+            <div class="col-md-2 d-grid">
+              <button class="btn btn-primary btn-lg">Buscar</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="mt-3">
+          <small class="text-muted">¿Quieres vender con nosotros? <a href="#contact">Contáctanos</a> y cotiza gratis.</small>
+        </div>
+      </div>
+
+      <div class="col-lg-5 d-none d-lg-block">
+        <img src="{% static 'nexo/images/nexo_logo_01.png' %}" alt="Nexo Inmobiliaria" class="img-fluid rounded-3 shadow-sm">
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="py-5">
+  <div class="container">
+
+    <section class="mb-5">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h3>Propiedades destacadas</h3>
+        <a href="#" class="text-decoration-none">Ver todas</a>
+      </div>
+
+      <div class="row g-4">
+        {% for propiedad in featured_properties %}
+        <div class="col-sm-6 col-lg-4">
+          <div class="card h-100">
+            {% if propiedad.imagen %}
+              <img src="{{ propiedad.imagen.url }}" class="card-img-top" alt="{{ propiedad.titulo }}">
+            {% else %}
+              <img src="{% static 'nexo/images/nexo_logo_01.png' %}" class="card-img-top" alt="sin imagen">
+            {% endif %}
+            <div class="card-body d-flex flex-column">
+              <h5 class="card-title">{{ propiedad.titulo }}</h5>
+              <p class="property-meta mb-2">{{ propiedad.ubicacion }} • {{ propiedad.metros }} m² • {{ propiedad.habitaciones }} hab</p>
+              <div class="mb-3"><strong class="fs-5">S/ {{ propiedad.precio|floatformat:0 }}</strong></div>
+
+              <div class="mt-auto d-flex justify-content-between align-items-center">
+                <a href="#" class="btn btn-outline-primary btn-sm">Ver</a>
+                {% if propiedad.destacado %}
+                  <span class="badge badge-accent">Destacado</span>
+                {% endif %}
+              </div>
+            </div>
+          </div>
+        </div>
+        {% empty %}
+        <div class="col-12">
+          <p class="text-muted">No hay propiedades destacadas por ahora.</p>
+        </div>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="mb-5">
+      <div class="row align-items-center">
+        <div class="col-md-6">
+          <h3>Servicios que ofrecemos</h3>
+          <p class="text-muted">Asesoría legal, tasaciones, gestión de alquileres y marketing profesional para tu propiedad.</p>
+          <ul class="list-unstyled">
+            <li>• Gestión integral de ventas</li>
+            <li>• Administración de alquileres</li>
+            <li>• Fotografía y tour virtual</li>
+          </ul>
+          <a href="#contact" class="btn btn-outline-secondary mt-2">Cotizar servicio</a>
+        </div>
+        <div class="col-md-6">
+          <img src="{% static 'nexo/images/nexo_logo_01.png' %}" alt="Servicios" class="img-fluid rounded-3 shadow-sm">
+        </div>
+      </div>
+    </section>
+
+    <section id="contact">
+      <div class="row">
+        <div class="col-lg-6">
+          <h4>Contacto</h4>
+          <p class="text-muted">Escríbenos para agendar visitas o recibir asesoría personalizada.</p>
+          <ul class="list-unstyled">
+            <li><strong>Tel:</strong> +51 1 234 5678</li>
+            <li><strong>Email:</strong> ventas@nexo.com</li>
+            <li><strong>Dirección:</strong> Av. Ejemplo 123, Lima</li>
+          </ul>
+        </div>
+        <div class="col-lg-6">
+          <form method="post" action="#">
+            {% csrf_token %}
+            <div class="mb-2"><input name="nombre" class="form-control" placeholder="Tu nombre" required></div>
+            <div class="mb-2"><input name="email" type="email" class="form-control" placeholder="Tu correo" required></div>
+            <div class="mb-2"><input name="telefono" class="form-control" placeholder="Teléfono"></div>
+            <div class="mb-2"><textarea name="mensaje" rows="4" class="form-control" placeholder="Mensaje"></textarea></div>
+            <div><button class="btn btn-primary">Enviar</button></div>
+          </form>
+        </div>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  <div class="container d-flex justify-content-between align-items-center">
+    <div>
+      <strong>Nexo Inmobiliaria</strong>
+      <div class="small">© {{ now.year }} Nexo — Todos los derechos reservados</div>
+    </div>
+    <div class="text-end small">
+      <div>Síguenos:</div>
+      <a href="#" class="text-decoration-none me-2">Facebook</a>
+      <a href="#" class="text-decoration-none">Instagram</a>
+    </div>
+  </div>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        font-family: "Segoe UI", sans-serif;
+        background: #f1f7ff;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        height: 100vh;
+    }
+
+    .card {
+        width: 100%;
+        max-width: 400px;
+        background: #fff;
+        padding: 40px;
+        border-radius: 14px;
+        box-shadow: 0 4px 25px rgba(0, 63, 177, 0.15);
+        border-left: 6px solid #1e63ff;
+        text-align: center;
+    }
+
+    h2 {
+        color: #1e63ff;
+        margin-bottom: 30px;
+        font-size: 28px;
+        font-weight: 700;
+    }
+
+    label {
+        display: block;
+        text-align: left;
+        margin-bottom: 5px;
+        font-weight: 600;
+        color: #0d2a6b;
+    }
+
+    input {
+        width: 100%;
+        padding: 12px;
+        margin-bottom: 20px;
+        border: 2px solid #d0d8ff;
+        border-radius: 10px;
+        outline: none;
+        font-size: 15px;
+        background: #f8faff;
+        transition: 0.2s;
+    }
+
+    input:focus {
+        border-color: #1e63ff;
+        background: #fff;
+        box-shadow: 0 0 8px rgba(30, 99, 255, 0.25);
+    }
+
+    .btn {
+        width: 100%;
+        padding: 15px;
+        background: #1e63ff;
+        border: none;
+        border-radius: 12px;
+        color: #fff;
+        font-size: 18px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .btn:hover {
+        background: #0f49c7;
+    }
+
+    .message {
+        margin-bottom: 15px;
+        color: green;
+        font-weight: 600;
+    }
+
+    .error {
+        color: red;
+        font-weight: 600;
+        margin-bottom: 15px;
+    }
+
+    .links {
+        margin-top: 20px;
+    }
+
+    .links a {
+        color: #1e63ff;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .links a:hover {
+        text-decoration: underline;
+    }
+</style>
+</head>
+<body>
+    <div class="card">
+        <h2>Iniciar Sesión</h2>
+
+        {% if form.errors %}
+            <div class="error">Usuario o contraseña incorrectos.</div>
+        {% endif %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+
+        <form method="post">
+            {% csrf_token %}
+            <label for="username">Usuario</label>
+            <input type="text" name="username" id="username" required autofocus>
+
+            <label for="password">Contraseña</label>
+            <input type="password" name="password" id="password" required>
+
+            <button type="submit" class="btn">Ingresar</button>
+            
+            <a href="{% url 'logout' %}" class="logout-btn">Cerrar Sesión</a>
+
+        
+         </form>
+
+        <div class="links">
+            <p>¿No tienes cuenta? <a href="{% url 'registro_asesor' %}">Registrarse</a></p>
+        </div>
+    </div>
+</body>
+</html>

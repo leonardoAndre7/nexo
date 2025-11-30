@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Crear Venta</title>
+
+    <style>
+        body { font-family: Arial; background: #f4f6f9; padding: 20px; }
+        .container { background: white; padding: 20px; border-radius: 10px;
+            max-width: 900px; margin: auto; box-shadow: 0 2px 10px rgba(0,0,0,.1); }
+        
+        h1 { text-align: center; color: #005bb5; margin-bottom: 20px; }
+        h2 { color: white; background: #005bb5; padding: 6px;
+            border-radius: 5px; font-size: 18px; margin-top: 25px; }
+        
+        .section { border: 2px solid #d4d4d4; background: #fafafa;
+            padding: 15px; margin-top: 10px; border-radius: 10px; }
+
+        label { margin-top: 12px; display: block; font-weight: bold; }
+        input, textarea, select {
+            width: 100%; padding: 8px; margin-top: 4px;
+            border: 1px solid #bfbfbf; border-radius: 5px;
+        }
+
+        button { padding: 10px 20px; border: none; border-radius: 6px; cursor: pointer; }
+
+        .btn-add { background: #0077cc; color: white; margin-top: 10px; }
+        .btn-remove { background: #d9534f; color: white; margin-top: 5px; }
+        .btn-save { background: #008a0e; color: white; font-size: 17px;
+            display: block; width: 100%; margin-top: 20px; }
+
+        .hidden { display: none; }
+    </style>
+
+    <script>
+        function agregarCliente() {
+            const cont = document.getElementById("clientes");
+            const div = document.createElement("div");
+
+            div.style.marginTop = "10px";
+
+            div.innerHTML = `
+                <label>Nombre del Cliente:</label>
+                <input type="text" name="nombre_cliente" placeholder="Nombre adicional" required>
+
+                <label>DNI:</label>
+                <input type="text" name="dni_cliente" placeholder="DNI adicional">
+
+                <label>Teléfono:</label>
+                <input type="text" name="telefono_cliente" placeholder="Teléfono adicional">
+
+                <button type="button" class="btn-remove" onclick="this.parentNode.remove()">Eliminar</button>
+            `;
+
+            cont.appendChild(div);
+        }
+
+
+        // Calculo automático
+        function calcularComision() {
+            let precio = parseFloat(document.getElementById("precio").value) || 0;
+            let porcentaje = parseFloat(document.getElementById("porcentaje").value) || 0;
+            let comision = precio * (porcentaje / 100);
+            document.getElementById("comision").value = comision.toFixed(2);
+        }
+
+        // Mostrar/Ocultar inputs según producto
+        function cambiarProducto() {
+            let producto = document.getElementById("producto").value;
+
+            let formaPago = document.getElementById("formapago_div");
+            let btnAddPago = document.getElementById("btn_add_pago");
+            let lote = document.getElementById("lote_div");
+            let manzana = document.getElementById("manzana_div");
+            let metros = document.getElementById("metros_div");
+
+            // Ocultar todo
+            formaPago.classList.add("hidden");
+            btnAddPago.classList.add("hidden");
+            lote.classList.add("hidden");
+            manzana.classList.add("hidden");
+            metros.classList.add("hidden");
+
+            if (producto === "Huacachina del Norte") {
+                // Mostrar todo
+                formaPago.classList.remove("hidden");
+                btnAddPago.classList.remove("hidden");
+                lote.classList.remove("hidden");
+                manzana.classList.remove("hidden");
+                metros.classList.remove("hidden");
+
+                // Formas de pago especiales
+                document.getElementById("forma_pago").innerHTML = `
+                    <option value="">Seleccione...</option>
+                    <option value="Contado">Contado</option>
+                    <option value="Financiado">Financiado</option>
+                    <option value="Financiado Mpara">Financiado Mpara</option>
+                `;
+            }
+
+            if (producto === "Oro Berry" || producto === "Oro Berry 2") {
+                formaPago.classList.remove("hidden");
+                btnAddPago.classList.remove("hidden");
+                lote.classList.remove("hidden");
+
+                // Formas de pago para Oro Berry
+                document.getElementById("forma_pago").innerHTML = `
+                    <option value="">Seleccione...</option>
+                    <option value="Contado">Contado</option>
+                    <option value="Financiado">Financiado</option>
+                `;
+            }
+        }
+
+        // Agregar otra forma de pago dinámica
+        function agregarPago() {
+            const cont = document.getElementById("pagos_extra");
+            const div = document.createElement("div");
+
+            div.innerHTML = `
+                <select name="tipo_pago_extra" style="width:90%;">
+                    <option value="Contado">Contado</option>
+                    <option value="Financiado">Financiado</option>
+                    <option value="Financiado Mpara">Financiado para</option>
+                </select>
+                <button type="button" class="btn-remove" onclick="this.parentNode.remove()">X</button>
+            `;
+            cont.appendChild(div);
+        }
+    </script>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Registrar Venta</h1>
+
+    <form method="POST">
+        {% csrf_token %}
+
+        <!-- CLIENTES -->
+        <h2>Datos del Cliente</h2>
+        <div class="section">
+
+            <div id="clientes">
+                <label>Nombre del Cliente:</label>
+                <input type="text" name="nombre_cliente" required>
+
+                <label>DNI:</label>
+                <input type="text" name="dni_cliente">
+
+                <label>Teléfono:</label>
+                <input type="text" name="telefono_cliente">
+            </div>
+            <button type="button" class="btn-add" onclick="agregarCliente()">+ Agregar otro cliente</button>
+        </div>
+
+        <!-- VENTA -->
+        <h2>Datos de la Venta</h2>
+        <div class="section">
+
+            <label>Producto:</label>
+            <select name="producto" id="producto" onchange="cambiarProducto()" required>
+                <option value="">Seleccione...</option>
+                <option value="Huacachina del Norte">Huacachina del Norte</option>
+                <option value="Oro Berry">Oro Berry</option>
+                <option value="Oro Berry 2">Oro Berry 2</option>
+            </select>
+
+            <!-- Forma de Pago -->
+            <div id="formapago_div" class="hidden">
+                <label>Forma de Pago:</label>
+                <select name="tipo_pago" id="forma_pago"></select>
+            </div>
+
+            <button type="button" id="btn_add_pago" class="btn-add hidden" onclick="agregarPago()">+ Agregar otra forma de pago</button>
+
+            <div id="pagos_extra"></div>
+
+            <!-- Lote -->
+            <div id="lote_div" class="hidden">
+                <label>Lote:</label>
+                <input type="text" name="lote">
+            </div>
+
+            <!-- Manzana -->
+            <div id="manzana_div" class="hidden">
+                <label>Manzana (Mz):</label>
+                <input type="text" name="manzana">
+            </div>
+
+            <!-- Metros -->
+            <div id="metros_div" class="hidden">
+                <label>Metros cuadrados (m2):</label>
+                <input type="text" name="m2">
+            </div>
+
+            <label>Precio de Venta:</label>
+            <input type="number" step="0.01" id="precio" name="precio_venta" oninput="calcularComision()">
+
+            <label>Porcentaje (%):</label>
+            <input type="number" id="porcentaje" name="porcentaje" oninput="calcularComision()">
+
+            <label>Observación:</label>
+            <textarea name="observacion" rows="3"></textarea>
+
+            <label>Comisión Final:</label>
+            <input type="number" step="0.01" id="comision" name="comision_final" readonly>
+
+            <label>Equipo:</label>
+            <input type="text" name="equipo">
+
+            <label>Vendedor:</label>
+            <input type="text" name="Vendedor">
+
+            <label>Número:</label>
+            <input type="text" name="numero">
+
+            <label>Periodo:</label>
+            <input type="month" name="periodo">
+
+            <input type="hidden" name="cod_asesor" value="{{ asesor.id }}">
+
+        </div>
+
+        <button class="btn-save" type="submit">Guardar Venta</button>
+
+    </form>
+
+</div>
+
+</body>
+</html>
